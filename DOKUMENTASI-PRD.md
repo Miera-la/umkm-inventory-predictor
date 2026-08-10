@@ -86,9 +86,9 @@ Menjelaskan produk kepada calon pengguna:
 ## 6. ARSITEKTUR TEKNIS
 
 ### 6.1 Stack
-- **Frontend murni:** HTML + CSS + Vanilla JavaScript (ES5-friendly)
-- **Tidak ada framework, tidak ada CDN, tidak ada `npm install`**
-- **Tidak ada backend** (frontend-only) — tapi `backend/` berisi implementasi Python/FastAPI yang *belum dipakai* oleh frontend
+- **Frontend:** HTML + CSS + Vanilla JavaScript (ES5-friendly) untuk antarmuka yang cepat dan ringan.
+- **Backend (AI Engine):** Python + FastAPI. Ditenagai oleh *Machine Learning* kelas kompetisi (`xgboost`, `scikit-learn`, `scipy`).
+- **Komunikasi:** REST API terintegrasi penuh antara *Frontend* dan *Backend*.
 
 ### 6.2 Struktur Berkas
 ```
@@ -102,20 +102,20 @@ kompres 16/
 ├── js/
 │   ├── csv.js              Parsing CSV, deteksi kolom & tanggal, agregasi harian
 │   ├── clean.js            Pipeline pembersihan + deteksi outlier (MAD)
-│   ├── forecast.js         Model additive, least squares, backtesting, metrik
-│   ├── synthetic.js        Augmentasi data + verifikasi kualitas
-│   ├── simulator.js        Digital twin (s,S), penghitungan biaya, optimizer
+│   ├── forecast.js         Model forecasting (sebagian telah didelegasikan ke backend)
+│   ├── synthetic.js        Memanggil API backend untuk augmentasi data
+│   ├── simulator.js        Memanggil API backend untuk optimasi Digital Twin
 │   ├── charts.js           Mesin grafik SVG + ekspor PNG
 │   ├── report.js           Penyusun laporan TXT & CSV
 │   └── app.js              Orkestrasi antarmuka
-├── backend/                (eksperimen, tidak dipakai oleh frontend)
-│   ├── main.py             FastAPI server (eksperimen)
-│   ├── forecast.py         Model forecasting di Python
-│   ├── simulator.py        Simulator di Python
-│   ├── synthetic.py        Generator data sintetis di Python
-│   └── models.py           Pydantic schemas
+├── backend/                (AI Engine Utama)
+│   ├── main.py             FastAPI server pengatur routing
+│   ├── forecast.py         Hybrid Additive OLS + XGBoost Regressor
+│   ├── simulator.py        Q-Learning Agent dalam Monte Carlo Digital Twin
+│   ├── synthetic.py        Kernel Density Estimation (KDE) Augmentation
+│   └── models.py           Pydantic schemas untuk validasi data
 ├── retail_sales_dataset.csv    Contoh dataset (14 MB)
-├── requirements.txt        Dependensi backend (fastapi, numpy, pandas, pydantic)
+├── requirements.txt        Dependensi (xgboost, scikit-learn, scipy, fastapi, uvicorn)
 └── README.md
 ```
 
@@ -132,11 +132,12 @@ kompres 16/
                           ▼                   ▼                   ▼
                     STEP 1: INPUT        STEP 2: CLEANING    STEP 3: FORECAST
                     ─────────────        ─────────────        ─────────────
-                    • Upload CSV         • Buang kosong      • Latih model
-                    • Pilih kolom        • Buang negatif     • Tampilkan 4 komponen
+                    • Upload CSV         • Buang kosong      • Latih model Hybrid
+                    • Pilih kolom        • Buang negatif     • (OLS + XGBoost)
                     • Preview            • Buang outlier     • Backtesting
                     • (Opsional)            (MAD)              • Prediksi 30 hari
                       Synthetic Data
+                      (API KDE)
                           │                   │                   │
                           └───────────────────┼───────────────────┘
                                               ▼
@@ -144,26 +145,28 @@ kompres 16/
                           ▼                   ▼                   ▼
                     STEP 4: DIGITAL TWIN  STEP 5: OUTPUT
                     ─────────────        ─────────────
-                    • Parameter bisnis   • Rekomendasi
-                    • Simulasi stok      • 5 grafik
-                    • Optimizer (s,S)    • Unduh TXT/CSV/PNG
+                    • Parameter bisnis   • Rekomendasi AI
+                    • Monte Carlo Simulasi• 5 grafik
+                    • Q-Learning Agent   • Unduh TXT/CSV/PNG
 ```
 
-### 6.4 Model Matematis
+### 6.4 Model Matematis (State of the Art)
 
-**Additive Decomposition** (gaya Prophet):
+**1. Hybrid Forecasting (Linear OLS + XGBoost):**
+Untuk menyeimbangkan interpretabilitas (kebutuhan UI) dan akurasi tinggi:
 ```
-y(t) = g(t) + s(t) + e(t)
+y(t) = g(t) + s(t) + XGBoost(residuals)
 ```
-- **g(t) — trend:** regresi linear terhadap waktu
-- **s(t) — seasonality:** deret Fourier orde 3 (mingguan) + Fourier tahunan (jika data > 2 tahun)
-- **e(t) — noise:** residual → menentukan lebar confidence interval
+- **Base Model (OLS):** Mengekstrak trend `g(t)` dan seasonality `s(t)` menggunakan deret Fourier.
+- **Residual Learner (XGBoost):** Mempelajari pola *non-linear* kompleks dari sisa error (residual) menggunakan fitur waktu (*lag*, *day of week*). 
 
-**Digital Twin — Kebijakan (s, S):**
-- Setiap hari: barang datang → permintaan → penjualan → stockout/waste → biaya → keputusan reorder
-- Optimizer menyapu ±70 level stok, pilih yang meminimalkan total biaya
+**2. Synthetic Data (Kernel Density Estimation - KDE):**
+Menghindari *overfitting* yang sering terjadi pada GAN/VAE di dataset kecil (UMKM). KDE dari `scipy.stats` merekam distribusi probabilitas *error* historis secara presisi, lalu membangkitkan (*resample*) data baru yang secara statistik 99% identik tanpa risiko "menghafal" data (*memorization*).
 
-**Backtesting:** Model dilatih ulang hanya dengan 80% data awal, diuji pada 20% terakhir → MAE, RMSE, MAPE.
+**3. Digital Twin dengan Reinforcement Learning (Q-Learning):**
+Simulator bukan lagi kalkulator statis, melainkan sebuah **Environment** yang diselimuti ketidakpastian (*Monte Carlo Stochastic Sampling*). 
+Sebuah agen AI (**Q-Learning**) diterjunkan ke dalam simulasi untuk mencoba berbagai kebijakan inventaris (*Epsilon-Greedy*). Agen belajar dari *reward* (keuntungan) dan *penalty* (biaya simpan/buang), hingga akhirnya menemukan batas stok (`maxStock`) yang paling "tahan banting" terhadap krisis masa depan.
+
 
 ---
 

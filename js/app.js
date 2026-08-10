@@ -297,9 +297,9 @@
                 if (Math.abs(q.meanDiffPct) > 8) {
                     html += alertBox('info',
                         '<b>Kenapa level rata-ratanya berbeda?</b> Data sintetis ditempatkan pada periode ' +
-                        'yang lebih awal, sedangkan penjualan Anda punya tren ' +
-                        esc(result.model.components.trendLabel) + '. Perbedaan level justru menandakan ' +
-                        'tren ikut tertiru — yang dinilai di sini adalah bentuk polanya, bukan tingginya.');
+                         'yang lebih awal, sedangkan penjualan Anda punya tren ' +
+                         esc((result.model && result.model.components ? result.model.components.trendLabel : 'tertentu')) + '. Perbedaan level justru menandakan ' +
+                         'tren ikut tertiru — yang dinilai di sini adalah bentuk polanya, bukan tingginya.');
                 }
 
                 box.innerHTML = html;

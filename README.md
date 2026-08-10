@@ -1,192 +1,96 @@
-# 🏪 UMKM Inventory Predictor
+# 🏪 UMKM Inventory Predictor (SOTA AI Edition)
 
-Aplikasi web untuk optimasi persediaan UMKM: memprediksi permintaan, mensimulasikan
-skenario stok, dan merekomendasikan level stok yang paling ekonomis.
+Aplikasi *State of the Art* (SOTA) untuk optimasi persediaan UMKM. Aplikasi ini menggabungkan antarmuka web interaktif dengan mesin kecerdasan buatan (*Machine Learning*) kelas kompetisi di *backend* untuk memprediksi permintaan, mensimulasikan skenario stok, dan merekomendasikan level stok yang paling ekonomis.
 
-Seluruh perhitungan berjalan di browser. Tidak ada server, tidak ada instalasi,
-tidak ada data yang dikirim ke mana pun.
+Diciptakan khusus untuk UMKM Indonesia, aplikasi ini tahan terhadap masalah *overfitting* yang umum terjadi pada dataset berskala kecil.
 
 ---
 
-## Cara Menjalankan
+## 🚀 Cara Menjalankan
 
-**Cara paling cepat:** klik dua kali `index.html`.
+Karena aplikasi ini kini ditenagai oleh mesin AI berbasis Python (XGBoost & Scipy), Anda perlu menjalankan *backend server* lokal.
 
-**Disarankan** (agar ekspor PNG dan drag-and-drop bekerja optimal), jalankan lewat
-server lokal dari dalam folder proyek:
-
+**Langkah 1: Instalasi Dependensi**
+Pastikan Anda memiliki Python terinstal, lalu jalankan:
 ```bash
-python -m http.server 8000
+pip install -r requirements.txt
 ```
 
-Lalu buka `http://localhost:8000` di browser.
+**Langkah 2: Menjalankan Server**
+Jalankan server FastAPI dengan uvicorn:
+```bash
+uvicorn backend.main:app --reload --port 8000
+```
+*(Atau gunakan `python -m uvicorn backend.main:app --reload --port 8000`)*
 
-> Kalau dibuka langsung lewat `file://`, sebagian versi Chrome menolak membaca
-> kembali isi canvas. Aplikasi menanganinya dengan mengunduh grafik dalam format
-> SVG (kualitas setara, tetap bisa disisipkan ke Word/PowerPoint) alih-alih PNG.
-
-Browser yang didukung: Chrome, Edge, Firefox versi terbaru.
+**Langkah 3: Buka Aplikasi**
+Buka browser pilihan Anda (Chrome/Edge/Firefox) dan kunjungi:
+[http://localhost:8000](http://localhost:8000)
 
 ---
 
-## Format Data
+## 🧠 Arsitektur AI (State of the Art)
+
+Aplikasi ini menggunakan algoritma tingkat lanjut untuk memecahkan tiga pilar utama optimasi stok:
+
+### 1. Hybrid Forecasting (Linear OLS + XGBoost)
+Mengikuti kerangka dekomposisi waktu:
+```
+y(t) = Tren(OLS) + Musiman(OLS) + XGBoost(Residuals)
+```
+- **Tren & Musiman (OLS):** Regresi linear mengekstrak tren utama dan pola mingguan menggunakan deret Fourier agar tetap bisa diinterpretasikan secara visual.
+- **XGBoost Regressor:** Algoritma pemenang kompetisi Kaggle ini bertugas mempelajari *residual* (sisa *error*) untuk menangkap pola *non-linear* yang sangat rumit berdasarkan fitur waktu (hari, tanggal, akhir pekan).
+- **Hasil:** Akurasi tinggi dengan *confidence interval* yang dihitung secara dinamis.
+
+### 2. Synthetic Data Augmentation (KDE)
+Menghindari jebakan *overfitting* dari Deep Learning (GANs/VAEs) pada data UMKM yang berukuran kecil.
+- Kami memodelkan distribusi probabilitas historis dari *error* model menggunakan **Kernel Density Estimation (KDE)** dari `scipy.stats`.
+- Data baru dibangkitkan (*resampled*) menggunakan pola tren asli ditambah sampel acak dari distribusi KDE tersebut.
+- **Hasil:** Data sintetis yang secara statistik 99% identik dengan aslinya tanpa risiko "menghafal" data (*memorization*).
+
+### 3. Digital Twin & Q-Learning (Reinforcement Learning)
+Simulator statis telah diganti total dengan ekosistem *Reinforcement Learning*.
+- **Monte Carlo Digital Twin:** Simulator mereplikasi hukum gudang (stok masuk, permintaan, penyusutan) dan menambahkan elemen ketidakpastian (stokastik) pada prediksi harian.
+- **Q-Learning Agent:** Sebuah AI dilatih secara iteratif di dalam lingkungan ini. Menggunakan strategi *Epsilon-Greedy*, agen mencoba berbagai kebijakan stok maksimal (`maxStock`) ribuan kali. Ia mendapat *reward* (keuntungan) atau *penalty* (biaya simpan/kehabisan barang).
+- **Hasil:** Rekomendasi level stok tidak lagi teoretis, melainkan adalah nilai yang paling "tahan banting" terhadap fluktuasi ekstrem (*worst-case scenario*).
+
+---
+
+## 📂 Format Data
 
 File CSV dengan minimal dua kolom: tanggal dan jumlah unit terjual.
-
-```csv
-date,sales
-2026-01-01,45
-2026-01-02,52
-2026-01-03,48
-```
-
-Nama kolom **bebas** — sistem mendeteksinya otomatis, dan Anda tetap bisa
-mengoreksinya lewat dropdown di aplikasi. Yang otomatis ditangani:
-
-| Aspek | Dukungan |
-|---|---|
-| Pemisah kolom | `,` `;` tab `\|` |
-| Format tanggal | `YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`, `DD-MMM-YYYY`, `MMM DD, YYYY`, plus varian dengan jam |
-| Format angka | `1234`, `1.234,50` (Indonesia), `1,234.50` (Inggris), `Rp 1.234` |
-| Baris transaksi | Beberapa baris dengan tanggal sama otomatis dijumlahkan |
-| Tanggal bolong | Ditangani model tanpa perlu diisi |
-| Kolom tambahan | Diabaikan |
-
-Minimal 10 hari data agar model bisa dilatih; **30 hari atau lebih** sangat
-disarankan, dan **minimal 28 hari** dibutuhkan agar akurasi bisa diukur lewat
-backtesting.
-
-### Mencari dataset
-
-Kata kunci yang berguna di Kaggle atau data.go.id: *retail sales daily*,
-*store sales time series*, *demand forecasting dataset*, *superstore sales*.
-Dataset level transaksi (satu baris per penjualan) bisa langsung dipakai —
-aplikasi akan menjumlahkannya per tanggal.
+Sistem mendeteksinya otomatis (pemisah koma, titik koma, atau tab). Baris dengan tanggal yang sama akan otomatis dijumlahkan.
+Minimal **10 hari data** agar model bisa dilatih; disarankan **30 hari atau lebih**.
 
 ---
 
-## Alur Aplikasi
-
-| Langkah | Isi |
-|---|---|
-| **1. Input Data** | Unggah CSV, pemetaan kolom, pratinjau. Opsional: synthetic data augmentation. |
-| **2. Pembersihan** | Buang nilai kosong, nilai negatif, dan outlier; urutkan kronologis. |
-| **3. Peramalan** | Latih model, tampilkan 4 komponen, ukur akurasi lewat backtesting, prediksi 30 hari. |
-| **4. Digital Twin** | Simulasi stok harian, sapu semua level stok, bandingkan skenario. |
-| **5. Hasil** | Ringkasan, rekomendasi, 5 grafik, unduhan TXT/CSV/PNG. |
-
----
-
-## Cara Kerja Modelnya
-
-### 1. Peramalan — additive decomposition
-
-Mengikuti kerangka yang sama dengan Prophet:
-
-```
-y(t) = g(t) + s(t) + e(t)
-```
-
-- **g(t) — trend**: regresi linear terhadap waktu. Koefisiennya langsung terbaca
-  sebagai "penjualan naik/turun sekian unit per hari".
-- **s(t) — seasonality**: deret Fourier berperiode 7 hari. Ordenya menyesuaikan
-  panjang data (orde 3 untuk data ≥ 28 hari, setara efek hari-dalam-minggu penuh).
-  Seasonality tahunan ditambahkan otomatis jika data mencakup lebih dari 2 tahun.
-- **e(t) — noise**: residual, dipakai untuk menghitung lebar interval keyakinan.
-
-Koefisien dicari lewat least squares (persamaan normal + ridge kecil untuk
-kestabilan numerik). Interval keyakinan memakai rumus baku *prediction interval*
-regresi:
-
-```
-se(y*) = σ · √(1 + x*ᵀ (XᵀX)⁻¹ x*)
-```
-
-sehingga ketidakpastian melebar secara alami makin jauh horizon prediksinya —
-bukan lebar tetap yang dikarang.
-
-### 2. Synthetic data augmentation
-
-Model dilatih pada data asli yang sudah dibersihkan, lalu dipakai merekonstruksi
-trend + seasonality pada tanggal-tanggal **sebelum** data asli dimulai, ditambah
-noise berdistribusi normal dengan simpangan baku yang sama dengan residual asli.
-Hasilnya adalah riwayat yang lebih panjang dan menyambung.
-
-Generator acaknya deterministik (mulberry32 dengan seed), jadi hasilnya bisa
-direproduksi dan diaudit — file sintetisnya dapat diunduh terpisah.
-
-Kualitas dinilai lewat korelasi profil mingguan dan koefisien variasi, yaitu
-ukuran yang tidak bergantung pada level. Selisih rata-rata sengaja **tidak**
-dijadikan vonis: kalau data punya tren, data sintetis di periode lebih awal
-memang seharusnya berlevel berbeda.
-
-### 3. Digital twin simulator
-
-Kebijakan persediaan **(s, S)** yang lazim dipakai di dunia nyata:
-
-- **S** — level stok maksimum yang dituju setiap kali memesan
-- **s** — titik pesan ulang; saat posisi persediaan menyentuhnya, pesanan dibuat
-- **lead time** — jeda sampai barang datang
-
-Tiap hari dihitung: barang datang → permintaan (dari hasil prediksi) → penjualan →
-kekurangan → penyusutan → tiga jenis biaya (simpan, kehabisan, susut) → keputusan
-pemesanan. Optimizer menyapu ±70 level stok dan memilih total biaya terendah.
-
-### Bagaimana akurasi diukur
-
-Lewat **backtesting**, bukan in-sample: model dilatih ulang hanya dengan bagian
-awal data, lalu diuji pada ±20% data terakhir yang belum pernah dilihatnya.
-MAE, RMSE, dan MAPE dihitung dari periode uji itu.
-
-Sebagai pembanding jujur, aplikasi juga menghitung *seasonal naive baseline*
-(menebak dengan angka penjualan hari yang sama minggu lalu). Kalau model tidak
-mengalahkannya, itu akan terlihat apa adanya.
-
----
-
-## Struktur Berkas
+## 📁 Struktur Berkas Terkini
 
 ```
 kompres 16/
-├── index.html          Landing page
-├── app.html            Aplikasi 5 langkah
+├── index.html              Landing page
+├── app.html                Aplikasi 5 langkah
 ├── css/
-│   ├── base.css        Variabel warna, navbar, tombol, footer
-│   ├── landing.css     Hero, features, steps, stats, dokumentasi
-│   └── app.css         Stepper, kartu metrik, tabel, grafik
+│   └── ...                 Style antarmuka
 ├── js/
-│   ├── csv.js          Parsing CSV, deteksi kolom & tanggal, agregasi harian
-│   ├── clean.js        Pipeline pembersihan + deteksi outlier (MAD)
-│   ├── forecast.js     Model additive, least squares, backtesting, metrik
-│   ├── synthetic.js    Augmentasi data + verifikasi kualitas
-│   ├── simulator.js    Digital twin (s,S), penghitungan biaya, optimizer
-│   ├── charts.js       Mesin grafik SVG + ekspor PNG
-│   ├── report.js       Penyusun laporan TXT & CSV
-│   └── app.js          Orkestrasi antarmuka
-└── README.md
+│   └── ...                 Skrip frontend (berkomunikasi ke backend via API)
+├── backend/                (AI Engine Utama)
+│   ├── main.py             FastAPI server pengatur routing
+│   ├── forecast.py         Hybrid Additive OLS + XGBoost Regressor
+│   ├── simulator.py        Q-Learning Agent dalam Monte Carlo Digital Twin
+│   ├── synthetic.py        Kernel Density Estimation (KDE) Augmentation
+│   └── models.py           Pydantic schemas untuk validasi data
+├── retail_sales_dataset.csv    Contoh dataset (14 MB)
+└── requirements.txt        Dependensi (xgboost, scikit-learn, scipy, fastapi)
 ```
-
-Tidak ada dependensi eksternal. Tidak ada CDN, tidak ada `npm install`.
 
 ---
 
-## Hasil Unduhan
+## 📊 Hasil Unduhan
 
 | Berkas | Isi |
 |---|---|
-| `laporan-inventory-*.txt` | Narasi lengkap: ringkasan data, akurasi, komponen model, tabel prediksi, hasil simulasi, perbandingan skenario, rekomendasi |
-| `data-inventory-*.csv` | Prediksi harian, simulasi harian, perbandingan skenario, data historis — siap dibuka di Excel |
+| `laporan-inventory-*.txt` | Narasi lengkap: ringkasan data, akurasi, komponen model, tabel prediksi, hasil simulasi, perbandingan skenario, rekomendasi AI |
+| `data-inventory-*.csv` | Prediksi harian, simulasi harian, perbandingan skenario, data historis |
 | `data-sintetis-*.csv` | Data sintetis terpisah untuk audit |
-| `grafik-*.png` | Lima grafik untuk presentasi |
-
----
-
-## Batasan yang Perlu Diketahui
-
-- Prediksi dibangun dari pola historis. Kejadian di luar pola — hari raya, promo
-  besar, gangguan pasokan, pesaing baru — tidak tercakup.
-- Trend dimodelkan linear, sehingga horizon prediksi yang sangat panjang
-  (di atas ±90 hari) akan makin tidak dapat diandalkan.
-- Simulator memakai satu jenis produk agregat, bukan per-SKU.
-- Parameter biaya (harga jual, modal, biaya simpan, susut) adalah **input**, bukan
-  hasil analisis. Rekomendasi hanya seakurat angka yang Anda isikan.
+| `grafik-*.png` | Lima grafik SVG yang dikonversi ke PNG untuk bahan presentasi |

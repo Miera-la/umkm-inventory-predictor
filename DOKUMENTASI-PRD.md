@@ -9,8 +9,6 @@
 **Tagline:** *Optimize Your Inventory With AI Intelligence*
 **Tipe:** Aplikasi web statis (client-side) untuk optimasi persediaan UMKM
 **Target Pengguna:** Pelaku UMKM Indonesia (warung kelontong, toko retail, restoran, apotek, toko bangunan)
-**Status:** Sudah jadi (rilis internal, dari folder `kompres 16`)
-**Bahasa Antarmuka:** Indonesia
 
 ---
 
@@ -40,17 +38,17 @@ Solusi *enterprise* (SAP, Oracle NetSuite) terlalu mahal dan kompleks. Diperluka
 
 ## 4. PENGUNA SASARAN (USER PERSONA)
 
-**Persona 1 — Bu Rina, pemilik warung kelontong**
+**Persona 1 — Mas Khamim, pemilik warung kelontong**
 - Punya catatan penjualan harian dari buku tulis / Excel sederhana
 - Tidak punya latar belakang IT
 - Ingin tahu: "Besok saya harus stok berapa?"
 
-**Persona 2 — Mas Andi, manajer toko retail kecil**
+**Persona 2 — Kak Ajis, manajer toko retail kecil**
 - Punya data penjualan 3–6 bulan terakhir
 - Ingin mengurangi barang yang sering kedaluwarsa
 - Butuh laporan untuk presentasi ke bank / investor
 
-**Persona 3 — Kak Dewi, peneliti / mahasiswa**
+**Persona 3 — Kak Devano, peneliti / mahasiswa**
 - Ingin model forecasting ringan yang bisa dijalankan tanpa server
 - Dataset publik (mis. *retail sales* dari Kaggle)
 
@@ -70,12 +68,12 @@ Menjelaskan produk kepada calon pengguna:
 ### 5.2 Aplikasi 5-Langkah (`app.html`)
 
 | Langkah | Nama | Fungsi |
-|---------|------|--------|
-| 1 | **Input Data** | Upload CSV, auto-detect kolom tanggal & penjualan, pratinjau, opsional synthetic data augmentation |
-| 2 | **Cleaning** | Buang nilai kosong, negatif, outlier (dengan MAD & rolling median); urutkan kronologis |
-| 3 | **Forecasting** | Latih model additive decomposition (trend + seasonality Fourier + noise), backtesting, prediksi 30 hari |
-| 4 | **Digital Twin** | Simulator stok harian dengan kebijakan (s, S); optimisasi biaya (holding + stockout + waste) |
-| 5 | **Hasil** | Ringkasan, rekomendasi, 5 grafik, unduh TXT/CSV/PNG |
+|---|------------------|---------------------------------------------------------------------------------------------------------|
+| 1 | **Input Data**   | Upload CSV, auto-detect kolom tanggal & penjualan, pratinjau, opsional synthetic data augmentation      |
+| 2 | **Cleaning**     | Buang nilai kosong, negatif, outlier (dengan MAD & rolling median); urutkan kronologis                  |
+| 3 | **Forecasting**  | Latih model additive decomposition (trend + seasonality Fourier + noise), backtesting, prediksi 30 hari |
+| 4 | **Digital Twin** | Simulator stok harian dengan kebijakan (s, S); optimisasi biaya (holding + stockout + waste)            |
+| 5 | **Hasil**        | Ringkasan, rekomendasi, 5 grafik, unduh TXT/CSV/PNG                                                     |
 
 ### 5.3 Fitur Pendukung
 - **Drag-and-drop upload** CSV

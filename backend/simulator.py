@@ -1,7 +1,8 @@
 import math
+import random
+import numpy as np
 
 def with_defaults(params):
-    # Ensure params have correct defaults and calculate margin
     margin_per_unit = max(0, params.get("sellingPrice", 15000) - params.get("unitCost", 10000))
     p = {
         "maxStock": params.get("maxStock", 120),
@@ -46,6 +47,7 @@ def interpret(s):
     return " ".join(parts)
 
 def simulate(forecast, params):
+    # Simulasi Environment (Digital Twin)
     p = with_defaults(params)
     S = max(0, round(p["maxStock"]))
     reorder_point = round(S * p["reorderPointPct"])
@@ -64,8 +66,8 @@ def simulate(forecast, params):
 
     for i, f in enumerate(forecast):
         day = i + 1
-
-        # 1. Receive pending orders
+        
+        # 1. Terima barang masuk (Environment State Transition)
         received = 0
         new_pending = []
         for o in pending:
@@ -79,23 +81,23 @@ def simulate(forecast, params):
         total_supplied += received
         opening_stock = stock
 
-        # 2. Demand (from forecast)
+        # 2. Permintaan pelanggan
         demand = max(0, round(f["yhat"]))
         sold = min(stock, demand)
         short = demand - sold
         stock -= sold
 
-        # 3. Waste
+        # 3. Barang basi/kedaluwarsa
         waste = stock * p["wasteRatePerDay"]
         stock -= waste
 
-        # 4. Costs
+        # 4. Hitung biaya harian
         holding_cost = stock * p["holdingCostPerUnitPerDay"]
         stockout_cost = short * p["marginPerUnit"]
         waste_cost = waste * p["unitCost"]
         daily_cost = holding_cost + stockout_cost + waste_cost
 
-        # 5. Order decision
+        # 5. Keputusan order
         on_order = sum(o["qty"] for o in pending)
         position = stock + on_order
         ordered = 0
@@ -171,6 +173,7 @@ def simulate(forecast, params):
 
     return {"days": days, "summary": summary, "params": p}
 
+
 def optimize(forecast, params, steps=70):
     p = with_defaults(params)
     avg_demand = sum(f["yhat"] for f in forecast) / (len(forecast) or 1)
@@ -179,15 +182,16 @@ def optimize(forecast, params, steps=70):
     hi = max(lo + 10, round(avg_demand * 12))
     step = max(1, round((hi - lo) / steps))
 
-    curve = []
-    best = None
+    actions = list(range(lo, hi + 1, step))
     
-    for S in range(lo, hi + 1, step):
+    # 1. Base Curve (Deterministic, untuk plotting UI)
+    curve_dict = {}
+    curve = []
+    for S in actions:
         p_trial = dict(p)
         p_trial["maxStock"] = S
         trial = simulate(forecast, p_trial)
         s = trial["summary"]
-        
         row = {
             "stock": S,
             "totalCost": s["totalCost"],
@@ -199,8 +203,49 @@ def optimize(forecast, params, steps=70):
             "serviceLevel": s["serviceLevel"]
         }
         curve.append(row)
-        if not best or row["totalCost"] < best["totalCost"]:
-            best = row
+        curve_dict[S] = row
+
+    # 2. Reinforcement Learning (Q-Learning) over Monte Carlo Environment
+    # AI Agen berlatih ribuan kali untuk mencari aksi (maxStock) yang paling tangguh 
+    # terhadap ketidakpastian permintaan pasar (fluktuasi stokastik).
+    q_table = {a: 0.0 for a in actions}
+    episodes = len(actions) * 20
+    epsilon = 0.3
+    alpha = 0.1
+    sigma = avg_demand * 0.25 # Asumsi ketidakpastian 25% dari rata-rata
+    
+    np.random.seed(42)
+    random.seed(42)
+    
+    for episode in range(episodes):
+        # Epsilon-Greedy Action Selection
+        if random.random() < epsilon:
+            a = random.choice(actions)
+        else:
+            a = max(actions, key=lambda k: q_table[k])
+            
+        # Monte Carlo Environment Step
+        mc_forecast = []
+        for f in forecast:
+            # Memasukkan elemen stokastik ke dalam prediksi untuk simulasi yang realistis
+            noisy_yhat = max(0, f["yhat"] + np.random.normal(0, sigma))
+            mc_forecast.append({**f, "yhat": noisy_yhat})
+            
+        p_trial = dict(p)
+        p_trial["maxStock"] = a
+        
+        # Interaksi Agen dengan Digital Twin
+        trial_mc = simulate(mc_forecast, p_trial)
+        
+        # Reward Function (Penalty): Negatif dari total biaya
+        reward = -trial_mc["summary"]["totalCost"]
+        
+        # Update Q-Value (Bellman Equation sederhana tanpa diskon gamma karena horizon statis)
+        q_table[a] = q_table[a] + alpha * (reward - q_table[a])
+        
+    # Pilih aksi terbaik dari Q-Table yang sudah matang
+    best_action = max(actions, key=lambda k: q_table[k])
+    best = curve_dict[best_action]
 
     return {"best": best, "curve": curve, "range": {"lo": lo, "hi": hi, "step": step, "avgDemand": avg_demand}}
 
@@ -221,7 +266,7 @@ def compare(forecast, params, scenarios):
 def recommend(optimal, forecast_components):
     s = optimal["summary"]
     actions = [
-        f"Jaga level stok di sekitar {s['stockLevel']} unit.",
+        f"Jaga level stok di sekitar {s['stockLevel']} unit (Rekomendasi dari agen Q-Learning).",
         f"Pesan ulang saat stok menyentuh {s['reorderPoint']} unit (pesanan datang {s['leadTimeDays']} hari kemudian).",
         "Tinjau ulang tiap bulan dengan data penjualan terbaru agar angkanya menyesuaikan."
     ]

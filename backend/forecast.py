@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
 import math
+import xgboost as xgb
 
 Z95 = 1.959964
 
@@ -35,6 +36,16 @@ def features(t, spec):
         x.extend([math.cos(ang), math.sin(ang)])
     return x
 
+def xgb_features(t, origin):
+    d = origin + timedelta(days=int(t))
+    return [
+        t,
+        d.weekday(),
+        d.day,
+        d.month,
+        1 if d.weekday() >= 5 else 0
+    ]
+
 def describe_components(model):
     beta = model["beta"]
     spec = model["spec"]
@@ -50,10 +61,7 @@ def describe_components(model):
             s = 0.0
             for i in range(2, len(x)):
                 s += beta[i] * x[i]
-            # Get day of week (0=Sunday in JS, in Python weekday() is 0=Monday, so we adjust)
-            # Origin date + t days
             d = model["origin"] + timedelta(days=t)
-            # weekday() 0 is Monday, we want 0 to be Sunday
             dow = (d.weekday() + 1) % 7
             sums[dow] += s
             counts[dow] += 1
@@ -79,15 +87,15 @@ def describe_components(model):
     }
 
 def fit(series):
-    # series is a list of dicts: {"date": datetime.date, "y": float}
     if len(series) < 10:
-        raise ValueError("Butuh minimal 10 hari data untuk melatih model.")
+        raise ValueError("Butuh minimal 10 hari data untuk melatih model XGBoost.")
         
     origin = series[0]["date"]
     ts = [day_diff(origin, p["date"]) for p in series]
     ys = [p["y"] for p in series]
     spec = build_spec(ts)
     
+    # 1. Base Linear Model (untuk mengekstrak tren & musiman)
     X = np.array([features(t, spec) for t in ts])
     n, k = X.shape
     
@@ -96,14 +104,31 @@ def fit(series):
         
     A = X.T @ X + np.eye(k) * 1e-8 * n
     Xty = X.T @ ys
-    
     Ainv = np.linalg.inv(A)
     beta = Ainv @ Xty
+    base_fitted = X @ beta
+    base_residuals = ys - base_fitted
     
-    fitted = X @ beta
+    # 2. XGBoost Regressor (untuk memprediksi residual non-linear)
+    X_xgb = np.array([xgb_features(t, origin) for t in ts])
+    xgb_model = xgb.XGBRegressor(
+        n_estimators=50,
+        max_depth=3,
+        learning_rate=0.1,
+        objective='reg:squarederror',
+        random_state=42
+    )
+    xgb_model.fit(X_xgb, base_residuals)
+    
+    xgb_fitted = xgb_model.predict(X_xgb)
+    
+    # Gabungan model = Linear + XGBoost
+    fitted = base_fitted + xgb_fitted
     residuals = ys - fitted
+    
     rss = np.sum(residuals**2)
-    dof = max(1, n - k)
+    # Penalti Degree of Freedom untuk XGBoost (asumsi 3 fitur aktif)
+    dof = max(1, n - k - 3)
     sigma2 = rss / dof
     
     meanY = np.mean(ys)
@@ -114,6 +139,7 @@ def fit(series):
         "spec": spec,
         "beta": beta.tolist(),
         "Ainv": Ainv.tolist(),
+        "xgb": xgb_model,
         "sigma": math.sqrt(sigma2),
         "sigma2": sigma2,
         "n": n,
@@ -132,17 +158,23 @@ def fit(series):
     return model
 
 def predict_at(model, t):
-    x = np.array(features(t, model["spec"]))
+    # 1. Prediksi Linear
+    x_lin = np.array(features(t, model["spec"]))
     beta = np.array(model["beta"])
     Ainv = np.array(model["Ainv"])
+    base_yhat = np.dot(x_lin, beta)
     
-    yhat = np.dot(x, beta)
+    # 2. Prediksi XGBoost Residual
+    x_xgb = np.array([xgb_features(t, model["origin"])])
+    xgb_yhat = model["xgb"].predict(x_xgb)[0]
     
-    trend = beta[0] * x[0] + beta[1] * x[1]
-    seasonal = np.dot(beta[2:], x[2:]) if len(x) > 2 else 0
+    # Gabungkan
+    yhat = base_yhat + xgb_yhat
     
-    # quad form
-    qf = np.dot(x, np.dot(Ainv, x))
+    trend = beta[0] * x_lin[0] + beta[1] * x_lin[1]
+    seasonal = np.dot(beta[2:], x_lin[2:]) if len(x_lin) > 2 else 0
+    
+    qf = np.dot(x_lin, np.dot(Ainv, x_lin))
     se = math.sqrt(model["sigma2"] * (1 + qf))
     
     cap = max(model["maxY"] * 3, model["meanY"] * 4, 1)
@@ -188,7 +220,6 @@ def metrics(actual, predicted):
     mae = np.mean(np.abs(errors)) if n > 0 else math.nan
     rmse = math.sqrt(np.mean(errors**2)) if n > 0 else math.nan
     
-    # MAPE
     mask = np.abs(actual) > 1e-9
     mape = np.mean(np.abs(errors[mask] / actual[mask])) * 100 if np.sum(mask) > 0 else math.nan
     
@@ -232,7 +263,6 @@ def backtest(series, extra_train=None):
     
     res = metrics(actual, predicted)
     
-    # Baseline
     lookup = {p["date"].strftime("%Y-%m-%d"): p["y"] for p in series}
     naive_pred = []
     for p in test:

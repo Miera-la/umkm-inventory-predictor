@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏪 UMKM Inventory Predictor — AI-Powered Inventory Optimization</title>
+    <meta name="description" content="Optimasi inventory UMKM Indonesia dengan forecasting AI, synthetic data augmentation, dan digital twin simulation.">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav>
+        <div class="navbar-container">
+            <a href="#home" class="logo">
+                <span class="logo-icon">🏪</span>
+                <span>UMKM Inventory</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#howitworks">How it Works</a></li>
+                <li><a href="#documentation">Documentation</a></li>
+            </ul>
+            <a class="nav-cta" href="app.html">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span>⚡</span> Berjalan penuh di browser — data Anda tidak pernah dikirim ke server
+            </div>
+            <h1 class="hero-title">
+                Optimize Your Inventory
+                <br>
+                With AI Intelligence
+            </h1>
+            <p class="hero-subtitle">
+                Smart forecasting for every UMKM
+            </p>
+            <p class="hero-description">
+                Ubah cara Anda mengelola stok dengan prediksi permintaan berbasis AI. Kurangi waste,
+                hindari stockout, dan ambil keputusan berbasis data dalam hitungan detik —
+                bukan lagi menebak-nebak.
+            </p>
+            <div class="hero-buttons">
+                <a class="btn btn-primary" href="app.html">Get Started →</a>
+                <a class="btn btn-secondary" href="#documentation">Learn More</a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="floating-circle circle-lg"></div>
+            <div class="floating-circle circle-md" style="top: 50px; right: 80px;"></div>
+            <div class="floating-circle circle-sm" style="bottom: 100px; left: 50px;"></div>
+            <div class="circle-center">
+                <div class="center-icon">📈</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="features">
+        <h2 class="section-title">Why Choose UMKM Inventory Predictor?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3 class="feature-title">AI Forecasting</h3>
+                <p class="feature-description">
+                    Model additive decomposition ala Prophet memprediksi permintaan harian
+                    dari tiga komponen: trend, seasonality mingguan, dan noise, lengkap dengan
+                    confidence interval 95%.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎲</div>
+                <h3 class="feature-title">Synthetic Data</h3>
+                <p class="feature-description">
+                    Data historis terbatas? Sistem menghasilkan data sintetis yang meniru pola asli
+                    bisnis Anda untuk memperbesar training set, dan angkanya bukan sekadar acak.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">Scenario Simulation</h3>
+                <p class="feature-description">
+                    Digital twin menguji puluhan level stok sekaligus dan menemukan titik yang
+                    meminimalkan total biaya: holding + stockout + waste.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Real-time Results</h3>
+                <p class="feature-description">
+                    Seluruh komputasi berjalan di browser Anda. Hasil muncul dalam hitungan detik,
+                    tanpa server dan tanpa antrean.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3 class="feature-title">Data Privacy</h3>
+                <p class="feature-description">
+                    Tanpa login, tanpa upload ke server, tanpa penyimpanan. File CSV dibaca langsung
+                    di perangkat Anda dan hilang saat tab ditutup.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Easy Export</h3>
+                <p class="feature-description">
+                    Unduh hasil dalam beberapa format: CSV untuk Excel, laporan TXT untuk dibagikan,
+                    dan PNG untuk ditempel di presentasi.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="howitworks" class="steps">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-container">
+            <div class="step-item">
+                <div class="step-circle"><span class="step-number">1</span>📤</div>
+                <h3 class="step-title">Upload Data</h3>
+                <p class="step-description">Unggah CSV penjualan (minimal 30 hari). Kolom otomatis terdeteksi.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-circle"><span class="step-number">2</span>🧹</div>
+                <h3 class="step-title">Auto Clean</h3>
+                <p class="step-description">Sistem membersihkan missing value, nilai negatif, dan outlier secara otomatis.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-circle"><span class="step-number">3</span>🤖</div>
+                <h3 class="step-title">Forecast</h3>
+                <p class="step-description">Model dilatih lalu memprediksi 30 hari ke depan dengan interval keyakinan.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-circle"><span class="step-number">4</span>🎯</div>
+                <h3 class="step-title">Simulate</h3>
+                <p class="step-description">Digital twin menguji skenario stok dan mencari level paling optimal.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-circle"><span class="step-number">5</span>✅</div>
+                <h3 class="step-title">Get Results</h3>
+                <p class="step-description">Lihat rekomendasi, metrik risiko, dan unduh laporan lengkap.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">60M+</div>
+                <div class="stat-label">UMKM di Indonesia</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Komponen AI (Forecast · Synthetic · Digital Twin)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">30</div>
+                <div class="stat-label">Hari Horizon Prediksi</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Data Dikirim ke Server</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DOCUMENTATION -->
+    <section id="documentation" class="documentation">
+        <h2 class="section-title">Getting Started</h2>
+        <div class="doc-container">
+            <div class="doc-card">
+                <h3 class="doc-title">📖 Apa itu UMKM Inventory Predictor?</h3>
+                <p class="doc-description">
+                    UMKM Inventory Predictor adalah aplikasi web untuk membantu bisnis kecil seperti
+                    warung kelontong, toko retail, dan restoran untuk mengoptimalkan manajemen stok.
+                    Aplikasi menggabungkan tiga komponen: model forecasting additive decomposition
+                    (trend + seasonality + noise), synthetic data augmentation, dan digital twin
+                    simulation untuk merekomendasikan level stok optimal.
+                </p>
+                <p class="doc-description">
+                    Tanpa login. Tanpa penyimpanan data. Unggah data penjualan Anda sekali, dapatkan
+                    rekomendasi, unduh laporan.
+                </p>
+            </div>
+
+            <div class="doc-card">
+                <h3 class="doc-title">📄 Format Data yang Dibutuhkan</h3>
+                <p class="doc-description">
+                    File CSV dengan minimal dua kolom: tanggal dan jumlah unit terjual. Nama kolom
+                    bebas — sistem akan mendeteksinya otomatis, dan Anda tetap bisa menggantinya manual.
+                </p>
+                <div class="code-block">date,sales
+2026-01-01,45
+2026-01-02,52
+2026-01-03,48
+2026-01-04,61</div>
+                <ul class="doc-list">
+                    <li>Data transaksi per baris juga didukung — sistem menjumlahkannya per tanggal.</li>
+                    <li>Format tanggal fleksibel: <code>YYYY-MM-DD</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, atau dengan jam.</li>
+                    <li>Pemisah kolom otomatis: koma, titik koma, atau tab.</li>
+                    <li>Minimal 30 hari data. Semakin panjang, semakin akurat.</li>
+                </ul>
+            </div>
+
+            <div class="doc-card">
+                <h3 class="doc-title">🚀 Panduan Cepat</h3>
+                <p class="doc-description">Ikuti 5 langkah berikut:</p>
+                <ul class="doc-list">
+                    <li><strong>Siapkan</strong> data penjualan Anda dalam format CSV</li>
+                    <li><strong>Unggah</strong> file ke aplikasi dan konfirmasi kolomnya</li>
+                    <li><strong>Bersihkan</strong> data dengan satu klik (otomatis)</li>
+                    <li><strong>Latih model</strong> dan tinjau akurasi serta hasil prediksi</li>
+                    <li><strong>Simulasikan</strong> skenario stok, lalu unduh laporannya</li>
+                </ul>
+            </div>
+
+            <div class="doc-card">
+                <h3 class="doc-title">❓ Pertanyaan yang Sering Diajukan</h3>
+                <p class="doc-description"><strong>Q: Berapa banyak data yang saya butuhkan?</strong></p>
+                <p class="doc-description">Minimal 30 hari data penjualan harian. Lebih banyak data berarti akurasi lebih baik, dan fitur synthetic data augmentation membantu ketika data Anda masih sedikit.</p>
+                <p class="doc-description"><strong>Q: Apakah data saya aman?</strong></p>
+                <p class="doc-description">Ya. Tidak ada login dan tidak ada pengiriman data. Seluruh perhitungan berjalan di browser Anda; file tidak pernah meninggalkan perangkat.</p>
+                <p class="doc-description"><strong>Q: Bisa dipakai untuk produk apa saja?</strong></p>
+                <p class="doc-description">Bisa. Selama ada data penjualan harian: warung, toko, restoran, apotek, toko bangunan, dan lainnya.</p>
+                <p class="doc-description"><strong>Q: Seberapa akurat prediksinya?</strong></p>
+                <p class="doc-description">Akurasi bergantung pada data Anda, jadi aplikasi tidak mengklaim angka tetap. Sistem melakukan backtesting (melatih model pada data lama lalu mengujinya pada data terakhir yang belum pernah dilihat), dan menampilkan MAE, RMSE, serta MAPE apa adanya.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <h2 class="cta-title">Siap Mengoptimalkan Stok Anda?</h2>
+        <p class="cta-description">
+            Tidak perlu instalasi, tidak perlu akun, tidak perlu kartu kredit. Cukup buka aplikasinya.
+        </p>
+        <a class="btn btn-primary" href="app.html" style="font-size: 1.1rem; padding: 1.1rem 2.5rem;">
+            Launch Application →
+        </a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🏪 Product</h4>
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#howitworks">How It Works</a>
+                <a href="app.html">Launch App</a>
+            </div>
+            <div class="footer-section">
+                <h4>📚 Resources</h4>
+                <a href="#documentation">Documentation</a>
+                <a href="#documentation">Format Data</a>
+                <a href="#documentation">FAQ</a>
+            </div>
+            <div class="footer-section">
+                <h4>🧠 Teknologi</h4>
+                <a href="#features">Additive Forecasting</a>
+                <a href="#features">Synthetic Augmentation</a>
+                <a href="#features">Digital Twin Simulator</a>
+            </div>
+            <div class="footer-section">
+                <h4>🔗 Info</h4>
+                <a href="#documentation">Privasi Data</a>
+                <a href="#documentation">Disclaimer</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>UMKM Inventory Predictor, dibuat untuk UMKM Indonesia.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll untuk anchor internal
+        document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+            anchor.addEventListener('click', function (e) {
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Highlight link navbar sesuai posisi scroll
+        var sections = document.querySelectorAll('section[id]');
+        var navLinks = document.querySelectorAll('.nav-menu a');
+        window.addEventListener('scroll', function () {
+            var current = '';
+            sections.forEach(function (section) {
+                if (window.pageYOffset >= section.offsetTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(function (a) {
+                a.classList.toggle('active', a.getAttribute('href').slice(1) === current);
+            });
+        });
+    </script>
+</body>
+</html>

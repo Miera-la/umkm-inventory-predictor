@@ -1,0 +1,369 @@
+/* ============================================================
+   Landing page styles
+   ============================================================ */
+
+/* ==================== HERO ==================== */
+.hero {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 120px 2rem 80px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.hero-content { z-index: 10; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(102, 126, 234, 0.12);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    margin-bottom: 1.5rem;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #ffffff 0%, #667eea 50%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+}
+
+.hero-description {
+    font-size: 1rem;
+    color: var(--dim);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Hero visual (floating circles) */
+.hero-visual {
+    position: relative;
+    height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.circle-lg {
+    width: 300px;
+    height: 300px;
+    border-color: rgba(102, 126, 234, 0.3);
+    animation: float 6s ease-in-out infinite;
+}
+
+.circle-md {
+    width: 200px;
+    height: 200px;
+    border-color: rgba(118, 75, 162, 0.2);
+    animation: float 5s ease-in-out infinite;
+}
+
+.circle-sm {
+    width: 120px;
+    height: 120px;
+    border-color: rgba(255, 165, 0, 0.15);
+    animation: float 7s ease-in-out infinite;
+}
+
+.circle-center {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 165, 0, 0.2), rgba(102, 126, 234, 0.1));
+    border: 3px solid rgba(255, 165, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.center-icon {
+    font-size: 3rem;
+    opacity: 0.8;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-20px); }
+}
+
+@media (max-width: 1024px) {
+    .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 100px 1.25rem 60px;
+    }
+    .hero-visual { height: 340px; }
+    .circle-lg { width: 200px; height: 200px; }
+    .circle-md { width: 140px; height: 140px; }
+    .circle-sm { width: 80px;  height: 80px; }
+    .circle-center { width: 100px; height: 100px; }
+    .center-icon { font-size: 2rem; }
+}
+
+/* ==================== FEATURES ==================== */
+.features,
+.steps,
+.documentation {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 80px 2rem;
+    position: relative;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: var(--grad-soft);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: var(--radius);
+    transition: all 0.3s;
+}
+
+.feature-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-5px);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.feature-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: white;
+}
+
+.feature-description {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ==================== STEPS ==================== */
+.steps-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2.5rem;
+}
+
+.step-item { text-align: center; }
+
+.step-circle {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1.5rem;
+    border-radius: 50%;
+    background: var(--grad-soft);
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.step-item:hover .step-circle {
+    border-color: var(--primary);
+    transform: scale(1.08);
+}
+
+.step-number {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.step-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: white;
+}
+
+.step-description {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ==================== STATS ==================== */
+.stats {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 60px 2rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    border-radius: var(--radius);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+    text-align: center;
+}
+
+.stat-item { padding: 1rem; }
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ==================== DOCUMENTATION ==================== */
+.doc-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+.doc-card {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    border-radius: var(--radius);
+    transition: all 0.3s;
+}
+
+.doc-card:hover { border-color: var(--border-strong); }
+
+.doc-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: white;
+}
+
+.doc-description {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+}
+
+.doc-description:last-child { margin-bottom: 0; }
+
+.doc-list {
+    list-style: none;
+    margin-bottom: 1.5rem;
+}
+
+.doc-list li {
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.doc-list li:before {
+    content: "✓";
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.code-block {
+    background: rgba(10, 14, 39, 0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--info);
+    white-space: pre;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+/* ==================== CTA ==================== */
+.cta {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 60px 2rem;
+    text-align: center;
+}
+
+.cta-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: white;
+}
+
+.cta-description {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin: 0 auto 2rem;
+    max-width: 600px;
+}
+
+@media (max-width: 700px) {
+    .features, .steps, .documentation, .stats, .cta { padding: 50px 1.25rem; }
+    .section-title { font-size: 1.9rem; margin-bottom: 2rem; }
+    .doc-card { padding: 1.5rem; }
+}

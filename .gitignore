@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# Dataset besar — tidak perlu di-push
+retail_sales_dataset.csv
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi — UMKM Inventory Predictor</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav>
+        <div class="navbar-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🏪</span>
+                <span>UMKM Inventory</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="index.html#documentation">Dokumentasi</a></li>
+            </ul>
+            <button class="nav-cta" id="btnReset" type="button">Mulai Ulang</button>
+        </div>
+    </nav>
+
+    <main class="app-shell">
+        <header class="app-header">
+            <h1>Analisis Inventory</h1>
+            <p>
+                Ikuti lima langkah berikut. Semua perhitungan berjalan di browser Anda,
+                file tidak dikirim ke mana pun.
+            </p>
+        </header>
+
+        <!-- STEPPER -->
+        <div class="stepper" id="stepper">
+            <button class="stepper-item current" data-step="1" type="button">
+                <span class="stepper-badge">1</span>
+                <span><span class="stepper-label">Input Data</span><br><span class="stepper-sub">Unggah CSV</span></span>
+            </button>
+            <button class="stepper-item" data-step="2" type="button" disabled>
+                <span class="stepper-badge">2</span>
+                <span><span class="stepper-label">Cleaning</span><br><span class="stepper-sub">Otomatis</span></span>
+            </button>
+            <button class="stepper-item" data-step="3" type="button" disabled>
+                <span class="stepper-badge">3</span>
+                <span><span class="stepper-label">Prediksi</span><br><span class="stepper-sub">Sesuai pilihan</span></span>
+            </button>
+            <button class="stepper-item" data-step="4" type="button" disabled>
+                <span class="stepper-badge">4</span>
+                <span><span class="stepper-label">Digital Twin</span><br><span class="stepper-sub">Simulasi stok</span></span>
+            </button>
+            <button class="stepper-item" data-step="5" type="button" disabled>
+                <span class="stepper-badge">5</span>
+                <span><span class="stepper-label">Hasil</span><br><span class="stepper-sub">Laporan & unduhan</span></span>
+            </button>
+        </div>
+
+        <!-- ============ STEP 1: INPUT DATA ============ -->
+        <section class="panel active" id="panel-1">
+            <div class="card">
+                <h2>📤 Unggah Data Penjualan</h2>
+                <p class="lead">
+                    File CSV dengan kolom tanggal dan jumlah unit terjual. Nama kolom bebas,
+                    sistem mendeteksinya otomatis dan Anda bisa mengoreksinya di bawah.
+                    Data level transaksi juga didukung: baris dengan tanggal sama akan dijumlahkan.
+                </p>
+
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-icon">📁</div>
+                    <div class="dropzone-title">Klik untuk memilih file, atau seret ke sini</div>
+                    <div class="dropzone-hint">Format .csv atau .txt · minimal 30 hari data</div>
+                </div>
+                <input type="file" id="fileInput" accept=".csv,.txt,text/csv" class="hidden">
+
+                <div id="uploadStatus"></div>
+
+                <div id="mappingBox" class="hidden">
+                    <hr class="divider">
+                    <h3>Pemetaan Kolom</h3>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="colDate">Kolom Tanggal</label>
+                            <select id="colDate"></select>
+                        </div>
+                        <div class="field">
+                            <label for="colSales">Kolom Penjualan</label>
+                            <select id="colSales"></select>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-secondary btn-sm" id="btnRemap" type="button">Terapkan Pemetaan</button>
+                    </div>
+
+                    <h3>Pratinjau Data</h3>
+                    <div class="table-wrap"><table id="previewTable"></table></div>
+                    <div id="dataSummary"></div>
+                </div>
+            </div>
+
+            <div class="card" id="syntheticCard">
+                <h2>🎲 Synthetic Data Augmentation <span class="badge tone-muted" id="synthLock">Terkunci</span></h2>
+                <p class="lead">
+                    Opsional, dan hanya bisa dipakai setelah data asli dimuat. Sistem mempelajari
+                    trend, pola mingguan, dan tingkat fluktuasi dari data Anda, lalu membangkitkan
+                    riwayat tambahan dengan pola yang sama untuk memperbanyak contoh latih.
+                    Angkanya dibangkitkan dari pola nyata Anda, bukan sekadar angka acak.
+                </p>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="synthDays">Jumlah hari sintetis</label>
+                        <input type="number" id="synthDays" value="90" min="14" max="720" step="1">
+                        <div class="hint">Ditempatkan sebelum tanggal awal data asli Anda.</div>
+                    </div>
+                    <div class="field">
+                        <label for="synthSeed">Seed generator</label>
+                        <input type="number" id="synthSeed" value="20260809" step="1">
+                        <div class="hint">Seed sama menghasilkan data sama, sehingga bisa diaudit ulang.</div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-sm" id="btnSynth" type="button" disabled>Generate Synthetic Data</button>
+                    <button class="btn btn-secondary btn-sm hidden" id="btnSynthDownload" type="button">Unduh CSV Sintetis</button>
+                    <button class="btn btn-secondary btn-sm hidden" id="btnSynthRemove" type="button">Hapus Data Sintetis</button>
+                </div>
+
+                <div id="synthResult"></div>
+            </div>
+
+            <div class="nav-step-buttons">
+                <span></span>
+                <button class="btn btn-primary" id="toStep2" type="button" disabled>Lanjut: Bersihkan Data →</button>
+            </div>
+        </section>
+
+        <!-- ============ STEP 2: CLEANING ============ -->
+        <section class="panel" id="panel-2">
+            <div class="card">
+                <h2>🧹 Cleaning Data</h2>
+                <p class="lead">
+                    Sistem membuang baris kosong, nilai negatif, dan nilai ekstrem yang tidak masuk akal,
+                    lalu mengurutkan data secara kronologis. Deteksi outlier memakai median absolute
+                    deviation terhadap median bergerak, sehingga tren normal tidak ikut terbuang.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-sm" id="btnClean" type="button">Jalankan Cleaning</button>
+                    <label class="badge tone-muted" style="cursor:pointer">
+                        <input type="checkbox" id="chkOutlier" checked style="accent-color:var(--primary)">
+                        Buang outlier
+                    </label>
+                </div>
+                <div id="cleanResult"></div>
+            </div>
+
+            <div class="nav-step-buttons">
+                <button class="btn btn-secondary" data-goto="1" type="button">← Kembali</button>
+                <button class="btn btn-primary" id="toStep3" type="button" disabled>Lanjut: Latih Model →</button>
+            </div>
+        </section>
+
+        <!-- ============ STEP 3: FORECAST ============ -->
+        <section class="panel" id="panel-3">
+            <div class="card">
+                <h2>🤖 Model Prediksi</h2>
+                <p class="lead">
+                    Model memecah data menjadi tiga komponen: trend, seasonality, dan noise,
+                    lalu menggabungkannya untuk memprediksi hari-hari berikutnya.
+                    Akurasi diukur lewat backtesting: model dilatih pada data lama saja,
+                    lalu diuji pada periode terakhir yang belum pernah dilihatnya.
+                </p>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="horizonInput">Horizon prediksi (hari)</label>
+                        <input type="number" id="horizonInput" value="30" min="7" max="120" step="1">
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-sm" id="btnTrain" type="button">Latih Model &amp; Prediksi</button>
+                    <button class="btn btn-secondary btn-sm hidden" id="btnCompare" type="button">Uji dengan Data Sintetis</button>
+                </div>
+                <div id="trainResult"></div>
+            </div>
+
+            <div class="nav-step-buttons">
+                <button class="btn btn-secondary" data-goto="2" type="button">← Kembali</button>
+                <button class="btn btn-primary" id="toStep4" type="button" disabled>Lanjut: Simulasi Stok →</button>
+            </div>
+        </section>
+
+        <!-- ============ STEP 4: DIGITAL TWIN ============ -->
+        <section class="panel" id="panel-4">
+            <div class="card">
+                <h2>🎯 Parameter Bisnis</h2>
+                <p class="lead">
+                    Sesuaikan angka berikut dengan kondisi usaha Anda. Nilai bawaan hanya contoh,
+                    semakin akurat isiannya, semakin relevan rekomendasinya.
+                </p>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="pSellingPrice">Harga jual per unit (Rp)</label>
+                        <input type="number" id="pSellingPrice" value="15000" min="0" step="500">
+                    </div>
+                    <div class="field">
+                        <label for="pUnitCost">Modal per unit (Rp)</label>
+                        <input type="number" id="pUnitCost" value="10000" min="0" step="500">
+                        <div class="hint">Selisih harga jual dan modal = margin yang hilang saat stok habis.</div>
+                    </div>
+                    <div class="field">
+                        <label for="pHolding">Biaya simpan / unit / hari (Rp)</label>
+                        <input type="number" id="pHolding" value="500" min="0" step="50">
+                        <div class="hint">Sewa tempat, listrik, modal mengendap.</div>
+                    </div>
+                    <div class="field">
+                        <label for="pWaste">Susut per hari (%)</label>
+                        <input type="number" id="pWaste" value="2" min="0" max="50" step="0.5">
+                        <div class="hint">Barang rusak/kedaluwarsa. Isi 0 untuk barang tahan lama.</div>
+                    </div>
+                    <div class="field">
+                        <label for="pLeadTime">Lead time pemesanan (hari)</label>
+                        <input type="number" id="pLeadTime" value="2" min="0" max="30" step="1">
+                        <div class="hint">Jeda dari memesan sampai barang datang.</div>
+                    </div>
+                    <div class="field">
+                        <label for="pReorder">Titik pesan ulang (% dari stok maks)</label>
+                        <input type="number" id="pReorder" value="50" min="0" max="100" step="5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔬 Simulasi Skenario</h2>
+                <p class="lead">
+                    "Apa yang terjadi kalau stok saya sekian unit?" Simulator menjalankan hari demi hari
+                    memakai permintaan hasil prediksi, lalu menghitung biaya simpan, biaya kehabisan stok,
+                    dan biaya penyusutan.
+                </p>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="stockInput">Level stok yang diuji (unit)</label>
+                        <input type="number" id="stockInput" value="120" min="1" step="1">
+                    </div>
+                    <div class="field">
+                        <label for="stockRange">Geser untuk menyesuaikan</label>
+                        <input type="range" id="stockRange" min="1" max="500" value="120">
+                        <div class="hint" id="stockRangeHint">&nbsp;</div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-sm" id="btnSimulate" type="button">Jalankan Simulasi</button>
+                    <button class="btn btn-secondary btn-sm" id="btnOptimize" type="button">Cari Level Optimal Otomatis</button>
+                </div>
+                <div id="simResult"></div>
+            </div>
+
+            <div class="nav-step-buttons">
+                <button class="btn btn-secondary" data-goto="3" type="button">← Kembali</button>
+                <button class="btn btn-primary" id="toStep5" type="button" disabled>Lanjut: Lihat Hasil →</button>
+            </div>
+        </section>
+
+        <!-- ============ STEP 5: OUTPUT ============ -->
+        <section class="panel" id="panel-5">
+            <div class="card">
+                <h2>✅ Ringkasan &amp; Rekomendasi</h2>
+                <div id="finalSummary"></div>
+            </div>
+
+            <div class="card">
+                <h2>📊 Visualisasi</h2>
+                <p class="lead">Setiap grafik bisa diunduh sebagai PNG untuk ditempel di presentasi atau proposal.</p>
+                <div id="finalCharts"></div>
+            </div>
+
+            <div class="card">
+                <h2>📥 Unduh Laporan</h2>
+                <p class="lead">
+                    Laporan TXT berisi narasi lengkap dan rekomendasi. CSV berisi data mentah
+                    prediksi dan simulasi harian untuk diolah lebih lanjut di Excel.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-sm" id="btnTxt" type="button">Unduh Laporan TXT</button>
+                    <button class="btn btn-secondary btn-sm" id="btnCsv" type="button">Unduh Data CSV</button>
+                    <button class="btn btn-secondary btn-sm" id="btnPng" type="button">Unduh Semua Grafik (PNG)</button>
+                </div>
+                <div id="downloadStatus"></div>
+            </div>
+
+            <div class="nav-step-buttons">
+                <button class="btn btn-secondary" data-goto="4" type="button">← Kembali</button>
+                <span></span>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-bottom" style="border:none;padding-top:0">
+            <p>UMKM Inventory Predictor. Seluruh perhitungan berjalan lokal di browser Anda.</p>
+        </div>
+    </footer>
+
+    <script src="js/csv.js"></script>
+    <script src="js/clean.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
